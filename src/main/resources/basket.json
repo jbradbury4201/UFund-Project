@@ -1,0 +1,38 @@
+{
+  "user1" : {
+    "totalRequestedItems" : 0,
+    "items" : [ ]
+  },
+  "user2" : {
+    "totalRequestedItems" : 14,
+    "items" : [ {
+      "need" : {
+        "id" : 6,
+        "name" : "Shirt",
+        "type" : "Clothing",
+        "quantity" : 2
+      },
+      "quantityRequested" : 14
+    } ]
+  },
+  "sally" : {
+    "totalRequestedItems" : 0,
+    "items" : [ ]
+  },
+  "admin" : {
+    "totalRequestedItems" : 0,
+    "items" : [ ]
+  },
+  "asds" : {
+    "totalRequestedItems" : 5,
+    "items" : [ {
+      "need" : {
+        "id" : 7,
+        "name" : "Blankets",
+        "type" : "Clothing",
+        "quantity" : 10
+      },
+      "quantityRequested" : 5
+    } ]
+  }
+}

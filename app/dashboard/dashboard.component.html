@@ -1,0 +1,85 @@
+<div class="dashboard-container">
+  <div class="header">
+    <h1>U-Fund Dashboard</h1>
+    <div class="user-info">
+      <p>Logged in as: <strong>{{ currentUser }}</strong>
+      <span *ngIf="isAdmin()" class="admin-badge">(Admin)</span></p>
+      <button (click)="logout()" class="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- Needs List -->
+    <div class="needs-section">
+      <h2>Available Needs</h2>
+      
+      <!-- Search -->
+      <div class="search-section">
+        <input 
+          [(ngModel)]="searchTerm" 
+          (input)="onSearchChange()"
+          placeholder="Search needs..." 
+          class="search-input">
+      </div>
+      
+      <!-- Admin: Add new need form -->
+      <div *ngIf="isAdmin()" class="add-form">
+        <h3>Add New Need</h3>
+        <input [(ngModel)]="newNeedName" placeholder="Name" class="form-input">
+        <input [(ngModel)]="newNeedType" placeholder="Type" class="form-input">
+        <input [(ngModel)]="newNeedQuantity" type="number" min="1" placeholder="Quantity" class="form-input">
+        <button (click)="addNewNeed()" [disabled]="!newNeedName || !newNeedType" class="btn-add">Add Need</button>
+      </div>
+
+      <div class="needs-grid">
+        <div *ngFor="let need of filteredNeeds" class="need-card">
+          <h3>{{ need.name }}</h3>
+          <p><strong>Type:</strong> {{ need.type }}</p>
+          <p><strong>Stock:</strong> {{ need.quantity }}</p>
+          
+          <!-- Admin controls -->
+          <div *ngIf="isAdmin()" class="admin-controls">
+            <button (click)="addStock(need)" class="btn-small">+</button>
+            <button (click)="removeStock(need)" [disabled]="need.quantity <= 0" class="btn-small">-</button>
+            <button (click)="deleteNeed(need)" class="btn-delete">Delete</button>
+          </div>
+          
+          <!-- User controls -->
+          <div *ngIf="!isAdmin()" class="user-controls">
+            <input type="number" min="1" [max]="need.quantity" value="1" #quantityInput class="quantity-input">
+            <button (click)="addToBasket(need, +quantityInput.value)" 
+                    [disabled]="need.quantity <= 0" 
+                    class="btn-basket">Add to Basket</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Basket -->
+    <div class="basket-section">
+      <h2>Basket ({{ getBasketTotal() || 0 }})</h2>
+      
+      <div *ngIf="!basket?.items || basket.items.length === 0" class="empty-basket">
+        Your basket is empty
+      </div>
+
+      <div *ngFor="let item of basket.items" class="basket-item">
+        <h4>{{ item.need.name }}</h4>
+        <p><small>Debug: Quantity = {{ item.quantityRequested || 'undefined' }}</small></p>
+        <div class="quantity-controls">
+          <button (click)="updateBasketQuantity(item.need.id, item.quantityRequested - 1)" 
+                  [disabled]="item.quantityRequested <= 1" 
+                  class="btn-small">-</button>
+          <span class="quantity-display">{{ item.quantityRequested || 0 }}</span>
+          <button (click)="updateBasketQuantity(item.need.id, item.quantityRequested + 1)" 
+                  class="btn-small">+</button>
+          <button (click)="removeFromBasket(item.need.id)" class="btn-remove">Remove</button>
+        </div>
+      </div>
+
+      <button *ngIf="basket?.items && basket.items.length > 0" (click)="checkout()" class="btn-checkout">
+        Checkout ({{ getBasketTotal() || 0 }} items)
+      </button>
+    </div>
+  </div>
+</div>
